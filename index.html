@@ -109,9 +109,17 @@ $('addPages').onclick=addNumberedPages;$('visualNumbers').addEventListener('keyd
 $('thumbLoad').onclick=()=>{if(!doc||busy||adding||thumbLoading)return;if(next>1)active.hiddenThumbs.clear();resetThumbs();loadThumbs();};$('hideThumbs').onclick=()=>{if(!doc||busy||adding||thumbLoading)return;for(const b of selectedVisibleThumbs()){active.hiddenThumbs.add(Number(b.dataset.page));b.remove();}updateThumbControls();};$('more').onclick=loadThumbs;$('allPages').onclick=()=>{if(!doc||busy||adding)return;chosen=Array.from({length:doc.getPageCount()},(_,i)=>i);selectionChanged();};$('clearPages').onclick=()=>{if(!doc||busy||adding)return;chosen=[];selectionChanged();};
 function dimensions(w,h,cols,rows,kind,landscape,margin,gap){if(kind==='auto')return [w*cols+2*margin+(cols-1)*gap,h*rows+2*margin+(rows-1)*gap];let a=kind==='a4'?[595.28,841.89]:[841.89,1190.55];if(landscape)a.reverse();return a;}
 function planGroups(parts,n,cover){return parts.flatMap(part=>groupsFor(part,n,cover).map((group,i)=>({group,single:cover&&i===0})));}
+function pageRotation(pg){return ((pg.getRotation().angle%360)+360)%360;}
+function orientedSize(pg){const b=pg.getCropBox(),a=pageRotation(pg);return a===90||a===270?{width:b.height,height:b.width}:b;}
+function rotatedPlacement(width,height,cw,ch,left,bottom,angle){
+ const swap=angle===90||angle===270, r=Math.min(cw/(swap?height:width),ch/(swap?width:height)),ew=width*r,eh=height*r;
+ const x=left+(cw-(swap?eh:ew))/2,y=bottom+(ch-(swap?ew:eh))/2;
+ // PDF /Rotate is clockwise; drawPage rotation is counterclockwise.
+ return {x:x+(angle===180?ew:angle===270?eh:0),y:y+(angle===90?ew:angle===180?eh:0),width:ew,height:eh,rotate:PDFLib.degrees(-angle)};
+}
 async function convert(list,name,jobIndex,jobCount,bar,parts=null){
  const {n,cols:layoutCols,rows:layoutRows}=layoutShape($('mode').value),cover=$('startFromSecond').checked,groups=planGroups(parts||[list],n,cover),trim=Number($('crop').value)/100,margin=pt(+$('margin').value),gap=pt(+$('gap').value),kind=$('pageSize').value,landscape=$('orientation').value==='landscape',output=await PDFLib.PDFDocument.create();
- for(let g=0;g<groups.length;g++){const {group,single}=groups[g],cols=single?1:layoutCols,rows=single?1:layoutRows;const first=group[0].entry.doc.getPage(group[0].index).getCropBox();const [w,h]=dimensions(first.width*(1-2*trim),first.height*(1-2*trim),cols,rows,kind,landscape,margin,gap);const canvas=output.addPage([w,h]),cw=(w-2*margin-(cols-1)*gap)/cols,ch=(h-2*margin-(rows-1)*gap)/rows;if(cw<=0||ch<=0)throw Error('여백이 너무 큽니다.');
+ for(let g=0;g<groups.length;g++){const {group,single}=groups[g],cols=single?1:layoutCols,rows=single?1:layoutRows;const first=orientedSize(group[0].entry.doc.getPage(group[0].index));const [w,h]=dimensions(first.width*(1-2*trim),first.height*(1-2*trim),cols,rows,kind,landscape,margin,gap);const canvas=output.addPage([w,h]),cw=(w-2*margin-(cols-1)*gap)/cols,ch=(h-2*margin-(rows-1)*gap)/rows;if(cw<=0||ch<=0)throw Error('여백이 너무 큽니다.');
  for(let j=0;j<group.length;j++){const pg=group[j].entry.doc.getPage(group[j].index),b=pg.getCropBox(),box={left:b.x+b.width*trim,bottom:b.y+b.height*trim,right:b.x+b.width*(1-trim),top:b.y+b.height*(1-trim)};// A valid blank PDF page may omit /Contents entirely. Preserve its slot.
  const contents=pg.node.Contents();
  if(!contents || (contents instanceof PDFLib.PDFArray && contents.size()===0)){
@@ -119,7 +127,7 @@ async function convert(list,name,jobIndex,jobCount,bar,parts=null){
    continue;
  }
  let e;try{e=await output.embedPage(pg,box);await e.embed();}catch(err){throw Error(`${group[j].entry.file.name} 원본 ${group[j].index+1}페이지: ${err.message}`);}
- const r=Math.min(cw/e.width,ch/e.height),ew=e.width*r,eh=e.height*r;canvas.drawPage(e,{x:margin+(j%cols)*(cw+gap)+(cw-ew)/2,y:h-margin-(Math.floor(j/cols)+1)*ch-Math.floor(j/cols)*gap+(ch-eh)/2,width:ew,height:eh});}
+ canvas.drawPage(e,rotatedPlacement(e.width,e.height,cw,ch,margin+(j%cols)*(cw+gap),h-margin-(Math.floor(j/cols)+1)*ch-Math.floor(j/cols)*gap,pageRotation(pg)));}
  bar.value=(jobIndex+(g+1)/groups.length)/jobCount*90;$('status').textContent=`처리 중 ${g+1}/${groups.length}장`;if(g%2===0)await new Promise(r=>setTimeout(r,0));}
  const bytes=await output.save({useObjectStreams:true});return new File([bytes],name+`_${n}in1${layoutCols===1?'_vertical':''}.pdf`,{type:'application/pdf'});}
 function outputFilename(value,fallback){
