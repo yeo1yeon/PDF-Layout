@@ -9,7 +9,7 @@
 .visual-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0}.visual-entry .btn{white-space:nowrap}#visualBox .file-actions{justify-content:flex-start;gap:6px}#visualBox .file-actions .btn{padding:9px 10px}#visualError{color:var(--danger);margin:6px 0}#thumbStatus{overflow-wrap:anywhere}.thumb.selected{box-shadow:inset 0 0 0 1px var(--blueText)}#hideThumbs{color:var(--danger)}#visualNumbers{font-size:16px}
 .output-name{margin-top:12px}.output-name label{margin-bottom:6px}.output-name input{font-size:15px}#outputs .output-item{margin-top:14px}#outputs .output-item+.output-item{border-top:1px solid var(--line);padding-top:12px}#outputs .output-item button{margin-top:8px}#downloadAll{margin-top:12px}#zipStatus{margin-top:8px}
 #importIssues{margin-top:8px;color:var(--danger);white-space:pre-line;overflow-wrap:anywhere}#importIssues:empty{display:none}#importProgress{display:block;margin-top:8px;height:5px}#importProgress[hidden]{display:none}
-</style></head>
+dialog#securityDialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;width:min(420px,calc(100% - 36px));box-shadow:0 12px 60px #0003}dialog#securityDialog::backdrop{background:#0006}#securityMessage{white-space:pre-line;overflow-wrap:anywhere;margin:10px 0 16px;font-size:14px}#securityPassword{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:11px 12px;font:inherit;margin-bottom:14px}#securityDialog .file-actions{justify-content:flex-end}#securityProceed{background:var(--blue);color:#fff}</style></head>
 <body><main><header><h1>PDF Layout</h1></header>
 <div class="workspace"><div class="column">
 <section aria-labelledby="files-title"><h2 id="files-title">파일</h2>
@@ -23,7 +23,7 @@
 <div class="grid"><div class="field"><label for="pageSize">출력 용지</label><select id="pageSize"><option value="auto">원본 비율</option><option value="a4">A4</option><option value="a3">A3</option></select></div><div class="field"><label for="orientation">출력 방향 (A4/A3)</label><select id="orientation"><option value="landscape">가로</option><option value="portrait">세로</option></select></div></div>
 <hr class="divider"><div class="layout-bottom"><div><div class="adjust" style="margin-top:0"><div><label for="crop">가장자리 자르기 <span class="value" id="cropv">0%</span></label><input id="crop" type="range" min="0" max="18" step="0.5" value="0"></div><div><label for="margin">바깥 여백 <span class="value" id="marginv">0 mm</span></label><input id="margin" type="range" min="0" max="18" step="1" value="0"></div><div><label for="gap">페이지 간격 <span class="value" id="gapv">0 mm</span></label><input id="gap" type="range" min="0" max="18" step="1" value="0"></div></div></div><div class="preview-pane"><h3 id="previewTitle" title="배치 도식 · 실제 PDF의 비율은 원본에 따라 달라집니다.">배치 미리보기</h3><div class="preview-stage"><div id="preview" class="sample"><div id="previewSheet" class="sheet"></div></div></div></div></div><label class="switch"><input id="startFromSecond" type="checkbox">첫 페이지 단독 배치</label></section>
 <section aria-label="변환 및 저장"><button id="go" class="primary" disabled>PDF 변환</button><progress id="progress" max="100" value="0"></progress><div id="status" role="status" aria-live="polite"></div><div id="singleNameBox" class="output-name" hidden><label for="outputName">파일 이름</label><input id="outputName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><button id="download" type="button">PDF 저장</button><button id="downloadAll" class="primary" type="button" hidden>전체 다운로드 (ZIP)</button><div id="zipStatus" class="hint" role="status" aria-live="polite"></div><div id="outputs"></div><button id="share" type="button" hidden>공유 / 파일에 저장</button></section>
-</div></div><footer>기기 내 처리 · 인터넷 연결 필요</footer></main><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script> 'use strict';
+</div></div><footer>기기 내 처리 · 인터넷 연결 필요</footer></main><dialog id="securityDialog" aria-labelledby="securityTitle" aria-describedby="securityMessage"><form id="securityForm"><h2 id="securityTitle">PDF 호환성</h2><p id="securityMessage"></p><input id="securityPassword" type="password" aria-label="PDF 암호" autocomplete="off" hidden><div class="file-actions"><button id="securityCancel" type="button" class="btn">취소</button><button id="securityProceed" type="submit" class="btn">확인</button></div></form></dialog><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script> 'use strict';
 const $=id=>document.getElementById(id),pt=mm=>mm*72/25.4;
 let sourceFile=null, doc=null, result=null, chosen=[], pdfjsDoc=null, next=1, generation=0, busy=false;
 let queue=[], active=null, adding=false, results=[], sharing=false, thumbLoading=false, zipBuilding=false;
@@ -59,7 +59,7 @@ $('selection').onchange=()=>{clearResult();if($('selection').value==='visual')ma
 function saveSelection(){if(active){active.selection=$('selection').value;active.range=$('range').value;active.chosen=chosen.slice();}}
 function clearResult(){result=null;results=[];$('zipStatus').textContent='';updateZipButton();$('progress').style.display='none';$('progress').value=0;$('status').textContent='';$('outputs').replaceChildren();$('singleNameBox').hidden=true;$('outputName').value='';$('download').style.display='none';$('share').hidden=true;}
 function renderQueue(){const root=$('queue');root.replaceChildren();const picker=$('pageFile');picker.replaceChildren();picker.disabled=busy||adding||!queue.length;if(!queue.length)picker.add(new Option('PDF를 선택해 주세요',''));queue.forEach((entry,i)=>{const row=document.createElement('div');row.className='fileRow'+(entry===active?' active':'');const opt=new Option((i+1)+'. '+entry.file.name,String(i));picker.add(opt);opt.selected=entry===active;const handle=document.createElement('button');handle.type='button';handle.className='dragHandle';handle.textContent='⠿';handle.setAttribute('aria-label','파일 순서 드래그');handle.disabled=busy||adding||queue.length<2;handle.onpointerdown=e=>startSort(e,entry,row,handle);row.append(handle);const name=document.createElement('button');name.className='fileName';name.textContent=(i+1)+'. '+entry.file.name;const small=document.createElement('small');small.className='fileCount';small.textContent=selectionLabel(entry);name.append(small);name.onclick=()=>activate(entry);row.append(name);for(const [label,action,disabled] of [['↑',()=>move(i,-1),i===0],['↓',()=>move(i,1),i===queue.length-1],['×',()=>remove(i),false]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',label==='↑'?'위로 이동':label==='↓'?'아래로 이동':'파일 삭제');b.disabled=busy||adding||disabled;b.onclick=action;row.append(b);}name.disabled=busy||adding;root.append(row);});}
-function selectionLabel(entry){try{return '선택 '+entryIndices(entry).length+' / '+entry.doc.getPageCount()+'페이지';}catch{return '페이지 범위 확인 필요';}}
+function selectionLabel(entry){try{return '선택 '+entryIndices(entry).length+' / '+entry.doc.getPageCount()+'페이지'+(entry.compatibility?' · '+entry.compatibility:'');}catch{return '페이지 범위 확인 필요';}}
 $('pageFile').onchange=()=>{if(!busy&&!adding)activate(queue[Number($('pageFile').value)]);};
 function startSort(e,entry,row,handle){if(busy||adding||e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);row.classList.add('dragSource');let target=null,after=false,y=e.clientY,raf=0;const rows=[...$('queue').children];
  function locate(){for(const r of rows)r.classList.remove('dropBefore','dropAfter');const others=rows.filter(r=>r!==row);target=others.find(r=>y<r.getBoundingClientRect().bottom)||others.at(-1);if(target){const b=target.getBoundingClientRect();after=y>(b.top+b.bottom)/2;target.classList.add(after?'dropAfter':'dropBefore');}}
@@ -70,7 +70,7 @@ function startSort(e,entry,row,handle){if(busy||adding||e.button!==0)return;e.pr
 }
 function move(i,d){if(busy||adding)return;saveSelection();[queue[i],queue[i+d]]=[queue[i+d],queue[i]];clearResult();renderQueue();update();}
 function remove(i){if(busy||adding)return;const old=queue.splice(i,1)[0];clearResult();if(old===active)activate(queue[Math.min(i,queue.length-1)]||null);else{$('info').textContent=queue.length+'개 PDF';renderQueue();update();}}
-function activate(entry){if(busy||adding)return;saveSelection();active=entry;resetThumbs();sourceFile=entry?.file||null;doc=entry?.doc||null;chosen=entry?.chosen.slice()||[];next=1;$('selection').value=entry?.selection||'all';$('range').value=entry?.range||'';$('thumbs').replaceChildren();$('more').hidden=true;$('visualNumbers').value='';$('visualError').textContent='';$('thumbStatus').textContent='';$('info').textContent=entry?queue.length+'개 PDF':'';renderQueue();mark();}
+function activate(entry){if(busy||adding)return;saveSelection();active=entry;resetThumbs();sourceFile=entry?.thumbFile||entry?.file||null;doc=entry?.doc||null;chosen=entry?.chosen.slice()||[];next=1;$('selection').value=entry?.selection||'all';$('range').value=entry?.range||'';$('thumbs').replaceChildren();$('more').hidden=true;$('visualNumbers').value='';$('visualError').textContent='';$('thumbStatus').textContent='';$('info').textContent=entry?queue.length+'개 PDF':'';renderQueue();mark();}
 // Capture both DataTransfer sources synchronously (Safari may expose only one list in full).
 // Match each FileList member once; don't collapse intentional duplicates within one list.
 function transferKey(f){return f.name+'\u0000'+f.size;}
@@ -124,9 +124,93 @@ async function readPdfBytes(file){
  if(!header.includes('%PDF-'))throw Error('PDF 형식이 아니거나 파일이 손상되었습니다.');
  return bytes;
 }
+let pdfJsLoading=null;
+async function ensurePdfJs(){
+ if(!window.pdfjsLib){
+   if(!pdfJsLoading)pdfJsLoading=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';sc.onload=resolve;sc.onerror=()=>{sc.remove();reject(Error('PDF 호환성 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));};document.head.append(sc);}).catch(e=>{pdfJsLoading=null;throw e;});
+   await pdfJsLoading;
+ }
+ if(!window.pdfjsLib)throw Error('PDF 호환성 라이브러리를 불러오지 못했습니다.');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+ return pdfjsLib;
+}
+function askImport(title,message,password=false){
+ const box=$('securityDialog');$('securityTitle').textContent=title;$('securityMessage').textContent=message;$('securityPassword').hidden=!password;$('securityPassword').value='';$('securityProceed').textContent=password?'확인':'변환 허용';
+ return new Promise(resolve=>{
+   let done=false;const finish=value=>{if(done)return;done=true;box.removeEventListener('cancel',cancel);box.removeEventListener('close',closed);$('securityForm').onsubmit=null;$('securityCancel').onclick=null;$('securityPassword').value='';if(box.open)box.close();resolve(value);};
+   const cancel=e=>{e.preventDefault();finish(null);},closed=()=>finish(null);
+   box.addEventListener('cancel',cancel);box.addEventListener('close',closed);$('securityCancel').onclick=()=>finish(null);$('securityForm').onsubmit=e=>{e.preventDefault();finish(password?$('securityPassword').value:true);};
+   box.showModal();if(password)$('securityPassword').focus();
+ });
+}
+async function openForInspection(bytes,fileName){
+ const lib=await ensurePdfJs();let password='';
+ for(let attempt=0;attempt<=3;attempt++){
+   // PDF.js transfers its input to a worker: retain the original buffer for qpdf.
+   const task=lib.getDocument({data:new Uint8Array(bytes.slice(0)),password,isEvalSupported:false});
+   try{return {pdf:await task.promise,password,lib};}
+   catch(e){await task.destroy().catch(()=>{});if(e.name!=='PasswordException')throw e;if(attempt===3)break;
+     const value=await askImport('PDF 암호',fileName+'\n'+(attempt?'암호가 올바르지 않습니다. 다시 입력해 주세요.':'문서 열기 암호를 입력해 주세요.'),true);
+     if(value===null)throw Error('암호 입력을 취소했습니다.');password=value;
+   }
+ }
+ throw Error('문서 열기 암호를 확인해 주세요.');
+}
+async function normalizeEncrypted(bytes,password){
+ const base='https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/';
+ let createModule;try{({default:createModule}=await import(base+'qpdf.mjs'));}catch{throw Error('PDF 호환성 엔진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');}
+ const mod=await createModule({locateFile:p=>base+p,noInitialRun:true,print:()=>{},printErr:()=>{}});
+ try{
+   mod.FS.writeFile('/input.pdf',new Uint8Array(bytes));
+   let code;try{code=mod.callMain([...(password?['--password='+password]:[]),'--decrypt','/input.pdf','/output.pdf']);}catch(e){if(e&&typeof e.status==='number')code=e.status;else throw e;}
+   if(typeof code==='number'&&code!==0&&code!==3)throw Error('PDF 호환성 처리 실패 (코드 '+code+')');
+   const output=mod.FS.readFile('/output.pdf');if(!output.length)throw Error('PDF 호환성 처리 결과가 비어 있습니다.');return output;
+ }finally{for(const path of ['/input.pdf','/output.pdf'])try{mod.FS.unlink(path);}catch{}}
+}
+async function printCompatiblePdf(pdf,high,filename){
+ const out=await PDFLib.PDFDocument.create(),dpi=high?180:144;
+ for(let i=1;i<=pdf.numPages;i++){
+   showImportProgress(filename+' · 인쇄용 이미지 '+i+'/'+pdf.numPages);
+   const page=await pdf.getPage(i),vp=page.getViewport({scale:1}),scale=Math.min(dpi/72,Math.sqrt(12000000/(vp.width*vp.height)),4096/Math.max(vp.width,vp.height));
+   const v=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(v.width));c.height=Math.max(1,Math.ceil(v.height));
+   try{
+     const ctx=c.getContext('2d',{alpha:false});if(!ctx)throw Error('이미지 변환 메모리가 부족합니다.');
+     await page.render({canvasContext:ctx,viewport:v,intent:'print',background:'white'}).promise;
+     const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('페이지 이미지 생성 실패')),'image/jpeg',0.94));
+     const img=await out.embedJpg(await blob.arrayBuffer()),p=out.addPage([vp.width,vp.height]);p.drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});
+   }finally{c.width=0;c.height=0;page.cleanup();}
+   await new Promise(r=>setTimeout(r,0));
+ }
+ return out.save({useObjectStreams:true});
+}
+async function loadCompatiblePdf(bytes,file){
+ try{return {doc:await PDFLib.PDFDocument.load(bytes,{updateMetadata:false}),thumbFile:file,compatibility:''};}
+ catch(e){if(e.name!=='EncryptedPDFError'&&!/encrypted|encryption/i.test(String(e.message)))throw e;}
+ showImportProgress(file.name+' · 보안 설정 확인');
+ const {pdf,password,lib}=await openForInspection(bytes,file.name);
+ try{
+   const permissions=await pdf.getPermissions(),flags=lib.PermissionFlag;
+   const allows=p=>permissions===null||Array.from(permissions||[]).includes(p);
+   const edit=allows(flags.MODIFY_CONTENTS)&&allows(flags.COPY);
+   const high=allows(flags.PRINT_HIGH_QUALITY),canPrint=high||allows(flags.PRINT);
+   let normalized,compatibility;
+   if(edit){
+     showImportProgress(file.name+' · 호환성 처리');
+     try{normalized=await normalizeEncrypted(bytes,password);compatibility='호환성 처리';}
+     catch(e){if(!canPrint)throw e;const ok=await askImport('인쇄용 변환',file.name+'\n원본 형식으로 처리하지 못했습니다. 인쇄용 이미지 PDF로 변환할까요? 텍스트 검색·복사 및 벡터 화질은 유지되지 않습니다.');if(!ok)throw e;normalized=await printCompatiblePdf(pdf,high,file.name);compatibility='인쇄용 이미지';}
+   }else if(canPrint){
+     const ok=await askImport('인쇄용 변환',file.name+'\n편집 또는 복사가 제한된 PDF입니다. 허용된 인쇄 방식으로 모아찍기할까요? 텍스트 검색·복사 및 벡터 화질은 유지되지 않습니다.');
+     if(!ok)throw Error('인쇄용 변환을 취소했습니다.');
+     normalized=await printCompatiblePdf(pdf,high,file.name);compatibility='인쇄용 이미지';
+   }else throw Error('이 PDF는 편집·복사 또는 인쇄 권한이 제한되어 있습니다. 권한이 허용된 PDF를 사용해 주세요.');
+   const doc=await PDFLib.PDFDocument.load(normalized,{updateMetadata:false});
+   if(doc.getPageCount()!==pdf.numPages)throw Error('호환성 처리 후 페이지 수가 달라졌습니다.');
+   return {doc,thumbFile:new File([normalized],file.name,{type:'application/pdf'}),compatibility};
+ }finally{await pdf.destroy().catch(()=>{});}
+}
 function importError(e){
  const m=String(e?.message||e||'알 수 없는 오류');
- if(/encrypt|password/i.test(m))return '암호화 또는 보안 설정된 PDF입니다. 잠금이 해제된 PDF로 다시 시도해 주세요.';
+ if(e?.name==='PasswordException')return '문서 열기 암호가 필요하거나 올바르지 않습니다.';
  if(/memory|allocation|array buffer allocation/i.test(m))return '메모리가 부족합니다. 다른 파일을 제거한 뒤 다시 시도해 주세요. ('+m+')';
  return m;
 }
@@ -162,9 +246,9 @@ async function drainImports(){
        const f=resolved.file;
        if(!window.PDFLib)throw Error('PDF 처리 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
        const bytes=await readPdfBytes(f);
-       const d=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});
+       const compatible=await loadCompatiblePdf(bytes,f),d=compatible.doc;
        if(!d.getPageCount())throw Error('페이지가 없는 PDF입니다.');
-       const entry={file:f,doc:d,selection:'all',range:'',chosen:[],hiddenThumbs:new Set()};
+       const entry={file:f,doc:d,thumbFile:compatible.thumbFile,compatibility:compatible.compatibility,selection:'all',range:'',chosen:[],hiddenThumbs:new Set()};
        queue.push(entry);first??=entry;importOK++;renderQueue();
      }catch(e){importFailures.push(slot.name+': '+importError(e));}
      finally{importDone++;showImportProgress();}
@@ -200,7 +284,7 @@ function updateThumbControls(){
 }
 function resetThumbs(){generation++;thumbLoading=false;next=1;if(pdfjsDoc){pdfjsDoc.destroy().catch(()=>{});pdfjsDoc=null;}$('thumbs').replaceChildren();$('more').hidden=true;}
 async function loadThumbs(){if(!doc||busy||adding||thumbLoading)return;const token=generation,docAtStart=doc,fileAtStart=sourceFile;thumbLoading=true;updateThumbControls();try{
- if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';sc.onload=resolve;sc.onerror=()=>reject(Error('썸네일 라이브러리 로딩 실패'));document.head.append(sc);});}
+ await ensurePdfJs();
  if(token!==generation)return;
  if(!pdfjsDoc){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';const bytes=await fileAtStart.arrayBuffer();if(token!==generation)return;const d=await pdfjsLib.getDocument({data:new Uint8Array(bytes),isEvalSupported:false}).promise;if(token!==generation){await d.destroy();return;}pdfjsDoc=d;}
  const end=Math.min(next+23,docAtStart.getPageCount());for(;next<=end;next++){if(token!==generation)return;const num=next;if(active?.hiddenThumbs.has(num-1))continue;const pg=await pdfjsDoc.getPage(num);if(token!==generation)return;const vp=pg.getViewport({scale:1}),v=pg.getViewport({scale:120/vp.width});const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(token!==generation)return;pg.cleanup();const b=document.createElement('button');b.type='button';b.className='thumb';b.dataset.page=num-1;b.disabled=busy||adding;b.append(c,document.createTextNode(String(num)));b.onclick=()=>{if(busy||adding||doc!==docAtStart)return;const i=num-1;chosen=chosen.includes(i)?chosen.filter(x=>x!==i):[...chosen,i];selectionChanged();};$('thumbs').append(b);paintThumb(b,new Map(chosen.map((x,i)=>[x,i])));}
