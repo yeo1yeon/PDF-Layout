@@ -21,13 +21,13 @@ dialog#securityDialog{color:var(--ink);background:var(--panel);border:1px solid 
 <section aria-labelledby="layout-title"><h2 id="layout-title">레이아웃</h2><label for="batch">변환 방식</label><select id="batch"><option value="merge">통합 변환</option><option value="separate">개별 변환</option><option value="chapter">개별 변환 후 통합</option></select>
 <div class="field"><div class="field-label" id="mode-label">페이지 배치</div><select id="mode" aria-label="페이지 배치" hidden><option value="2">2페이지 · 가로</option><option value="2v">2페이지 · 세로</option><option value="4">4페이지</option></select><div class="mode-picker" role="group" aria-labelledby="mode-label"><button class="mode-card" type="button" data-mode="2" aria-pressed="true"><svg viewBox="0 0 66 40" aria-hidden="true"><rect x="1" y="1" width="64" height="38" rx="3"/><rect x="5" y="5" width="26" height="30" rx="1"/><rect x="35" y="5" width="26" height="30" rx="1"/></svg>2페이지 · 가로</button><button class="mode-card" type="button" data-mode="2v" aria-pressed="false"><svg viewBox="0 0 66 40" aria-hidden="true"><rect x="19" y="1" width="28" height="38" rx="3"/><rect x="23" y="5" width="20" height="13" rx="1"/><rect x="23" y="22" width="20" height="13" rx="1"/></svg>2페이지 · 세로</button><button class="mode-card" type="button" data-mode="4" aria-pressed="false"><svg viewBox="0 0 66 40" aria-hidden="true"><rect x="1" y="1" width="64" height="38" rx="3"/><rect x="5" y="5" width="26" height="13" rx="1"/><rect x="35" y="5" width="26" height="13" rx="1"/><rect x="5" y="22" width="26" height="13" rx="1"/><rect x="35" y="22" width="26" height="13" rx="1"/></svg>4페이지</button></div></div>
 <div class="grid"><div class="field"><label for="pageSize">출력 용지</label><select id="pageSize"><option value="auto">원본 비율</option><option value="a4">A4</option><option value="a3">A3</option></select></div><div class="field"><label for="orientation">출력 방향 (A4/A3)</label><select id="orientation"><option value="landscape">가로</option><option value="portrait">세로</option></select></div></div>
-<hr class="divider"><div class="layout-bottom"><div><div class="adjust" style="margin-top:0"><div><label for="crop">가장자리 자르기 <span class="value" id="cropv">0%</span></label><input id="crop" type="range" min="0" max="18" step="0.5" value="0"></div><div><label for="margin">바깥 여백 <span class="value" id="marginv">0 mm</span></label><input id="margin" type="range" min="0" max="18" step="1" value="0"></div><div><label for="gap">페이지 간격 <span class="value" id="gapv">0 mm</span></label><input id="gap" type="range" min="0" max="18" step="1" value="0"></div></div></div><div class="preview-pane"><h3 id="previewTitle" title="배치 도식 · 실제 PDF의 비율은 원본에 따라 달라집니다.">배치 미리보기</h3><div class="preview-stage"><div id="preview" class="sample"><div id="previewSheet" class="sheet"></div></div></div></div></div><label class="switch"><input id="startFromSecond" type="checkbox">첫 페이지 단독 배치</label></section>
+<hr class="divider"><div class="layout-bottom"><div><div class="adjust" style="margin-top:0"><div><label for="crop">가장자리 자르기 <span class="value" id="cropv">0%</span></label><input id="crop" type="range" min="0" max="18" step="0.5" value="0"></div><div><label for="margin">바깥 여백 <span class="value" id="marginv">0 mm</span></label><input id="margin" type="range" min="0" max="18" step="1" value="0"></div><div><label for="gap">페이지 간격 <span class="value" id="gapv">0 mm</span></label><input id="gap" type="range" min="0" max="18" step="1" value="0"></div></div></div><div class="preview-pane"><h3 id="previewTitle" title="배치 도식 · 실제 PDF의 비율은 원본에 따라 달라집니다.">배치 미리보기</h3><div class="preview-stage"><div id="preview" class="sample"><div id="previewSheet" class="sheet"></div></div></div></div></div><label class="switch"><input id="startFromSecond" type="checkbox">첫 페이지 단독 배치</label><div class="field"><label for="graphicsMode">그래픽 호환성</label><select id="graphicsMode"><option value="auto">자동 (권장)</option><option value="vector">원본 벡터 유지</option><option value="image">전체 이미지 변환</option></select><p class="hint" style="margin-top:6px">자동: 복잡한 투명도 페이지에만 이미지 적용 (해당 페이지의 텍스트 검색·복사 제한)</p></div></section>
 <section aria-label="변환 및 저장"><button id="go" class="primary" disabled>PDF 변환</button><progress id="progress" max="100" value="0"></progress><div id="status" role="status" aria-live="polite"></div><div id="singleNameBox" class="output-name" hidden><label for="outputName">파일 이름</label><input id="outputName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><button id="download" type="button">PDF 저장</button><button id="downloadAll" class="primary" type="button" hidden>전체 다운로드 (ZIP)</button><div id="zipStatus" class="hint" role="status" aria-live="polite"></div><div id="outputs"></div><button id="share" type="button" hidden>공유 / 파일에 저장</button></section>
 </div></div><footer>기기 내 처리 · 인터넷 연결 필요</footer></main><dialog id="securityDialog" aria-labelledby="securityTitle" aria-describedby="securityMessage"><form id="securityForm"><h2 id="securityTitle">PDF 호환성</h2><p id="securityMessage"></p><input id="securityPassword" type="password" aria-label="PDF 암호" autocomplete="off" hidden><div class="file-actions"><button id="securityCancel" type="button" class="btn">취소</button><button id="securityProceed" type="submit" class="btn">확인</button></div></form></dialog><script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script> 'use strict';
 const $=id=>document.getElementById(id),pt=mm=>mm*72/25.4;
 let sourceFile=null, doc=null, result=null, chosen=[], pdfjsDoc=null, next=1, generation=0, busy=false;
 let queue=[], active=null, adding=false, results=[], sharing=false, thumbLoading=false, zipBuilding=false;
-const fields=['crop','margin','gap','mode','orientation','pageSize','startFromSecond','batch'];
+const fields=['crop','margin','gap','mode','orientation','pageSize','startFromSecond','batch','graphicsMode'];
 function parseRange(value,count){
  const out=[]; for(const token of value.split(',')){const m=token.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('페이지 범위를 확인하세요.');
  const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b<1||a>count||b>count)throw Error('1~'+count+' 범위의 페이지를 입력하세요.');
@@ -306,19 +306,95 @@ function rotatedPlacement(width,height,cw,ch,left,bottom,angle){
  // PDF /Rotate is clockwise; drawPage rotation is counterclockwise.
  return {x:x+(angle===180?ew:angle===270?eh:0),y:y+(angle===90?ew:angle===180?eh:0),width:ew,height:eh,rotate:PDFLib.degrees(-angle)};
 }
-async function convert(list,name,jobIndex,jobCount,bar,parts=null){
- const {n,cols:layoutCols,rows:layoutRows}=layoutShape($('mode').value),cover=$('startFromSecond').checked,groups=planGroups(parts||[list],n,cover),trim=Number($('crop').value)/100,margin=pt(+$('margin').value),gap=pt(+$('gap').value),kind=$('pageSize').value,landscape=$('orientation').value==='landscape',output=await PDFLib.PDFDocument.create();
- for(let g=0;g<groups.length;g++){const {group,single}=groups[g],cols=single?1:layoutCols,rows=single?1:layoutRows;const first=orientedSize(group[0].entry.doc.getPage(group[0].index));const [w,h]=dimensions(first.width*(1-2*trim),first.height*(1-2*trim),cols,rows,kind,landscape,margin,gap);const canvas=output.addPage([w,h]),cw=(w-2*margin-(cols-1)*gap)/cols,ch=(h-2*margin-(rows-1)*gap)/rows;if(cw<=0||ch<=0)throw Error('여백이 너무 큽니다.');
- for(let j=0;j<group.length;j++){const pg=group[j].entry.doc.getPage(group[j].index),b=pg.getCropBox(),box={left:b.x+b.width*trim,bottom:b.y+b.height*trim,right:b.x+b.width*(1-trim),top:b.y+b.height*(1-trim)};// A valid blank PDF page may omit /Contents entirely. Preserve its slot.
- const contents=pg.node.Contents();
- if(!contents || (contents instanceof PDFLib.PDFArray && contents.size()===0)){
-   if(pg.node.Annots()?.size()>0) throw Error(`${group[j].entry.file.name} 원본 ${group[j].index+1}페이지: 콘텐츠 없이 주석만 있는 페이지입니다. 주석 손실 방지를 위해 변환을 중단합니다.`);
-   continue;
+// Page embedding can change the compositing context of graphics-state soft masks.
+// Image-level SMask is ordinary image alpha and does not trigger rasterization.
+function needsGraphicsCompatibility(pg,sourceDoc){
+ const {PDFName,PDFDict,PDFRawStream}=PDFLib, name=s=>PDFName.of(s), ctx=sourceDoc.context, seen=new Set();
+ const get=(d,k)=>d instanceof PDFDict?d.get(name(k)):undefined;
+ const resolve=o=>o==null?undefined:ctx.lookup(o);
+ const dict=o=>{const v=resolve(o);return v instanceof PDFRawStream?v.dict:v;};
+ const isName=(v,s)=>v instanceof PDFName&&v.toString()==='/'+s;
+ function transparency(d){return isName(resolve(get(dict(get(d,'Group')),'S')),'Transparency');}
+ function inspect(resources){
+  const r=dict(resources);if(!(r instanceof PDFDict)||seen.has(r))return false;seen.add(r);
+  const states=dict(get(r,'ExtGState'));
+  if(states instanceof PDFDict)for(const key of states.keys()){
+   const gs=dict(states.get(key)),mask=resolve(get(gs,'SMask'));
+   if(mask!=null&&!isName(mask,'None')&&mask.toString()!=='null')return true;
+   const blend=resolve(get(gs,'BM'));
+   if(blend!=null&&!isName(blend,'Normal')&&!isName(blend,'Compatible')&&blend.toString()!=='null')return true;
+  }
+  const forms=dict(get(r,'XObject'));
+  if(forms instanceof PDFDict)for(const key of forms.keys()){
+   const f=dict(forms.get(key));if(!(f instanceof PDFDict)||!isName(resolve(get(f,'Subtype')),'Form'))continue;
+   if(transparency(f)||inspect(get(f,'Resources')))return true;
+  }
+  const patterns=dict(get(r,'Pattern'));
+  if(patterns instanceof PDFDict)for(const key of patterns.keys()){
+   const p=dict(patterns.get(key));if(inspect(get(p,'Resources')))return true;
+  }
+  return false;
  }
- let e;try{e=await output.embedPage(pg,box);await e.embed();}catch(err){throw Error(`${group[j].entry.file.name} 원본 ${group[j].index+1}페이지: ${err.message}`);}
- canvas.drawPage(e,rotatedPlacement(e.width,e.height,cw,ch,margin+(j%cols)*(cw+gap),h-margin-(Math.floor(j/cols)+1)*ch-Math.floor(j/cols)*gap,pageRotation(pg)));}
- bar.value=(jobIndex+(g+1)/groups.length)/jobCount*90;$('status').textContent=`처리 중 ${g+1}/${groups.length}장`;if(g%2===0)await new Promise(r=>setTimeout(r,0));}
- const bytes=await output.save({useObjectStreams:true});return new File([bytes],name+`_${n}in1${layoutCols===1?'_vertical':''}.pdf`,{type:'application/pdf'});}
+ return transparency(pg.node)||inspect(pg.node.Resources());
+}
+// Render only the selected source page, in the original viewing orientation.
+// PDF.js source files are the already-authorized/normalized files from import.
+async function graphicsDocument(entry,cache){
+ if(cache.entry===entry&&cache.pdf)return cache.pdf;
+ if(cache.pdf){const previous=cache.pdf;cache.pdf=null;cache.entry=null;await previous.destroy();}
+ const lib=await ensurePdfJs(),file=entry.thumbFile||entry.file;
+ const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+ try{cache.pdf=await task.promise;cache.entry=entry;return cache.pdf;}
+ catch(e){await task.destroy().catch(()=>{});throw e;}
+}
+async function drawCompatiblePage(output,sheet,item,cache,trim,cw,ch,left,bottom){
+ const pdf=await graphicsDocument(item.entry,cache),page=await pdf.getPage(item.index+1),vp=page.getViewport({scale:1});
+ const c=document.createElement('canvas');
+ try{
+  // 300 DPI for A4, with a cap to avoid excessive Safari canvas memory.
+  const scale=Math.min(300/72,Math.sqrt(8500000/(vp.width*vp.height)),4096/Math.max(vp.width,vp.height));
+  const v=page.getViewport({scale}),factor=1-2*trim;
+  c.width=Math.max(1,Math.ceil(v.width*factor));c.height=Math.max(1,Math.ceil(v.height*factor));
+  const ctx=c.getContext('2d',{alpha:false});if(!ctx)throw Error('이미지 변환 메모리가 부족합니다.');
+  await page.render({canvasContext:ctx,viewport:v,transform:[1,0,0,1,-v.width*trim,-v.height*trim],intent:'display',background:'rgb(255,255,255)'}).promise;
+  // Lossless PNG keeps small text and line art sharp. Release the canvas promptly.
+  const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('페이지 이미지 생성 실패')),'image/png'));
+  c.width=0;c.height=0;
+  const image=await output.embedPng(await blob.arrayBuffer()),w=vp.width*factor,h=vp.height*factor;
+  const placement=rotatedPlacement(w,h,cw,ch,left,bottom,0);
+  sheet.drawImage(image,placement);
+  await image.embed();
+ }finally{c.width=0;c.height=0;page.cleanup();}
+}
+async function convert(list,name,jobIndex,jobCount,bar,parts=null){
+ const {n,cols:layoutCols,rows:layoutRows}=layoutShape($('mode').value),cover=$('startFromSecond').checked,groups=planGroups(parts||[list],n,cover),trim=Number($('crop').value)/100,margin=pt(+$('margin').value),gap=pt(+$('gap').value),kind=$('pageSize').value,landscape=$('orientation').value==='landscape',output=await PDFLib.PDFDocument.create(),graphicsMode=$('graphicsMode').value,cache={entry:null,pdf:null};
+ try{
+  for(let g=0;g<groups.length;g++){
+   const {group,single}=groups[g],cols=single?1:layoutCols,rows=single?1:layoutRows,first=orientedSize(group[0].entry.doc.getPage(group[0].index));
+   const [w,h]=dimensions(first.width*(1-2*trim),first.height*(1-2*trim),cols,rows,kind,landscape,margin,gap),sheet=output.addPage([w,h]),cw=(w-2*margin-(cols-1)*gap)/cols,ch=(h-2*margin-(rows-1)*gap)/rows;
+   if(cw<=0||ch<=0)throw Error('여백이 너무 큽니다.');
+   for(let j=0;j<group.length;j++){
+    const item=group[j],pg=item.entry.doc.getPage(item.index),b=pg.getCropBox(),box={left:b.x+b.width*trim,bottom:b.y+b.height*trim,right:b.x+b.width*(1-trim),top:b.y+b.height*(1-trim)},left=margin+(j%cols)*(cw+gap),bottom=h-margin-(Math.floor(j/cols)+1)*ch-Math.floor(j/cols)*gap;
+    try{
+     const contents=pg.node.Contents(),blank=!contents||(contents instanceof PDFLib.PDFArray&&contents.size()===0);
+     if(blank){if(pg.node.Annots()?.size()>0)throw Error('콘텐츠 없이 주석만 있는 페이지입니다. 주석 손실 방지를 위해 변환을 중단합니다.');continue;}
+     let compatible=graphicsMode==='image';
+     if(graphicsMode==='auto'){try{compatible=needsGraphicsCompatibility(pg,item.entry.doc);}catch{compatible=true;}}
+     if(compatible){
+      $('status').textContent=`처리 중 ${g+1}/${groups.length}장 · 원본 ${item.index+1}페이지 그래픽 호환성 처리`;
+      await new Promise(r=>setTimeout(r,0));
+      await drawCompatiblePage(output,sheet,item,cache,trim,cw,ch,left,bottom);
+     }else{
+      const e=await output.embedPage(pg,box);await e.embed();
+      sheet.drawPage(e,rotatedPlacement(e.width,e.height,cw,ch,left,bottom,pageRotation(pg)));
+     }
+    }catch(err){throw Error(`${item.entry.file.name} 원본 ${item.index+1}페이지: ${err.message}`);}
+   }
+   bar.value=(jobIndex+(g+1)/groups.length)/jobCount*90;$('status').textContent=`처리 중 ${g+1}/${groups.length}장`;if(g%2===0)await new Promise(r=>setTimeout(r,0));
+  }
+  const bytes=await output.save({useObjectStreams:true});return new File([bytes],name+`_${n}in1${layoutCols===1?'_vertical':''}.pdf`,{type:'application/pdf'});
+ }finally{if(cache.pdf)await cache.pdf.destroy().catch(()=>{});}
+}
 function outputFilename(value,fallback){
  const base=String(value||'').trim().replace(/\.pdf$/i,'').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g,'_').replace(/^[. ]+|[. ]+$/g,'').trim();
  if(!base)return fallback;
